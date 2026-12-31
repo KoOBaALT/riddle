@@ -12,7 +12,7 @@ body{margin:0;min-height:100svh;background:var(--red);color:var(--white);font:50
 main{width:min(100%,36rem)}
 h1{font-size:clamp(2rem,7vw,3.25rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 .75rem;text-wrap:balance}
 p{margin:0 0 1.2em;text-wrap:pretty}
-.beam{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2%;background:var(--beam);border-radius:999px;padding:2.5%;margin:2rem 0 1rem}
+.beam{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2%;background:var(--beam);border-radius:999px;padding:2.5%;margin:2rem 0 1rem;max-width:calc(var(--n)*6rem)}
 .beam:focus-within{outline:3px solid #fff;outline-offset:5px}
 .hole{aspect-ratio:1;border-radius:50%;background:var(--hole);box-shadow:inset 0 0 0 3px #3a3c40;display:grid;place-items:center;font-size:clamp(1.25rem,6vw,2.1rem);font-weight:700;transition:background .25s}
 .hole.on{background:var(--pin)}
@@ -31,15 +31,15 @@ p{margin:0 0 1.2em;text-wrap:pretty}
 <body>
 <main>
 <section id="lock">
-<h1>One more word</h1>
-<p>You already found it. It goes in here.</p>
-<form id="form"><div class="beam" id="beam"><input id="word" aria-label="The word" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"></div></form>
+<h1>Two letters</h1>
+<p>The box is open. Which letters do the two dials point to? Left one first.</p>
+<form id="form"><div class="beam" id="beam"><input id="word" aria-label="The two dial letters, left one first" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go"></div></form>
 <p id="say" role="status"></p>
 </section>
 <section id="open" hidden><h1 id="title" tabindex="-1"></h1><div id="message"></div></section>
 </main>
 <script>
-const D={"n":6,"it":600000,"salt":"SP7ZBagFK6Rh6BnAmkUXUQ==","iv":"gkwnFGcp4NUAlRyY","ct":"FWy9mp/qJFY3pbrilqV43ioeGzapu+gQscGok04aO/tfFKHQv2GRlG4Gq4Gy5G5bV2fywqEzkbWN9pTQB75lFpzqWUWaTf1kBEdCbGBn8RxILo3Y/QlMiF73sWKnEjq3ipmSvB6nF+WFW2IkO286C2YtqAexMHjjXvUzLKdKHHwHxbfi3A=="};
+const D={"n":2,"it":600000,"salt":"m1yoYyrzh4z6XBXMpL9zVg==","iv":"164AwKUyTvrT7Ihg","ct":"sGkQTgEz8fw5LAIBGB+x721j6RzIdrB/8GutEXQ5yhoqOvBuPuakOOcKtsWZ6C70Tz1361kTxSCy7gGeawyIFX3ZMvpiNWhsp0UZV4kwF0YoPDCueaPde3z6+kf/PSIMB+IuqVMatcNFUQS0dsAr76ezumxWdt3Bagg="};
 const $=i=>document.getElementById(i),b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 $('beam').style.setProperty('--n',D.n);
 const holes=Array.from({length:D.n},()=>{const h=document.createElement('span');h.className='hole';h.setAttribute('aria-hidden','true');$('beam').prepend(h);return h}).reverse();
@@ -51,12 +51,12 @@ async function attempt(w){
 }
 function draw(){const w=$('word').value=$('word').value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,D.n);
   holes.forEach((h,i)=>{h.textContent=w[i]||'';h.classList.toggle('on',!!w[i])});return w}
-async function go(){const w=draw();if(busy)return;if(w.length<D.n){$('say').textContent='It has '+D.n+' letters.';return}
+async function go(){const w=draw();if(busy)return;if(w.length<D.n){$('say').textContent='It needs '+D.n+' letters.';return}
   busy=true;$('say').textContent='';
   try{const t=(await attempt(w)).trim(),i=t.indexOf('\n');
     $('title').textContent=i<0?t:t.slice(0,i);$('message').textContent=i<0?'':t.slice(i).trim();
     $('lock').hidden=true;$('open').hidden=false;$('title').focus();
-  }catch(e){$('say').textContent='That is not the word.';const m=$('beam');m.classList.remove('no');void m.offsetWidth;m.classList.add('no')}
+  }catch(e){$('say').textContent='Not these two. If a dial sits between letters, try the one next to it.';const m=$('beam');m.classList.remove('no');void m.offsetWidth;m.classList.add('no')}
   busy=false}
 $('word').addEventListener('input',()=>{$('say').textContent='';if(draw().length===D.n)go()});
 $('form').addEventListener('submit',e=>{e.preventDefault();go()});
